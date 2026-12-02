@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CJ Rio — Comercial (Baixa de Estoque)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #22c55e;
+      --primary-hover: #16a34a;
+      --secondary: #38bdf8;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .user-badge {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #052e16;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #273549;
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.15);
+    }
+
+    .login-box {
+      max-width: 420px;
+      margin: 40px auto;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .login-box h2 {
+      margin-top: 0;
+      margin-bottom: 8px;
+      font-size: 1.2rem;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    input:focus {
+      outline: 2px solid var(--secondary);
+      border-color: transparent;
+    }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+      display: none;
+    }
+
+    .alert.show {
+      display: block;
+    }
+
+    .alert.ok {
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+
+    .alert.err {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 16px;
+    }
+
+    .product-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .product-img {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      background: #0b1220;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .product-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .product-body {
+      padding: 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .category {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--secondary);
+      font-weight: 700;
+    }
+
+    .product-name {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .product-desc {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+      padding-top: 8px;
+    }
+
+    .price {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #86efac;
+    }
+
+    .stock-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.15);
+      color: #7dd3fc;
+    }
+
+    .stock-pill.low {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+    }
+
+    .stock-pill.empty {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+    }
+
+    .stock-controls {
+      padding: 12px 14px 14px;
+      border-top: 1px solid var(--card-border);
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .qty-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qty-input {
+      width: 84px;
+      text-align: center;
+      padding: 9px;
+      font-size: 1rem;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-row button {
+      flex: 1;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 16px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>CJ Rio — Painel Comercial</h1>
+        <div class="subtitle">Consulta de preços, fotos e baixa rápida de estoque</div>
+      </div>
+      <div id="topbarActions" class="topbar-actions hidden">
+        <span id="userBadge" class="user-badge"></span>
+        <button id="refreshBtn" class="btn-secondary" type="button">Atualizar</button>
+        <button id="logoutBtn" class="btn-danger" type="button">Sair</button>
+      </div>
+    </header>
+
+    <div id="alertBox" class="alert" role="alert"></div>
+
+    <!-- Ecrã de Login -->
+    <section id="loginSection" class="login-box">
+      <h2>Entrar na conta comercial</h2>
+      <p class="subtitle" style="margin-bottom: 18px;">Usa os dados de acesso da equipa.</p>
+      <form id="loginForm">
+        <div class="field">
+          <label for="email">E-mail</label>
+          <input id="email" name="email" type="email" required autocomplete="username" placeholder="comercial@cjr.io" />
+        </div>
+        <div class="field">
+          <label for="password">Palavra-passe</label>
+          <input id="password" name="password" type="password" required autocomplete="current-password" placeholder="••••••••" />
+        </div>
+        <button id="loginBtn" class="btn-primary" style="width: 100%;" type="submit">Entrar</button>
+      </form>
+    </section>
+
+    <!-- Catálogo para baixa de estoque -->
+    <section id="catalogSection" class="hidden">
+      <div id="productsGrid" class="grid"></div>
+    </section>
+  </div>
+
+  <script>
+    const TOKEN_KEY = "cjrio_token";
+    const USER_KEY = "cjrio_user";
+
+    const loginSection = document.getElementById("loginSection");
+    const catalogSection = document.getElementById("catalogSection");
+    const topbarActions = document.getElementById("topbarActions");
+    const userBadge = document.getElementById("userBadge");
+    const productsGrid = document.getElementById("productsGrid");
+    const alertBox = document.getElementById("alertBox");
+    const loginForm = document.getElementById("loginForm");
+    const loginBtn = document.getElementById("loginBtn");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    let alertTimer = null;
+
+    function showAlert(message, type = "ok") {
+      clearTimeout(alertTimer);
+      alertBox.textContent = message;
+      alertBox.className = `alert show ${type}`;
+      alertTimer = setTimeout(() => {
+        alertBox.className = "alert";
+      }, 4500);
+    }
+
+    function getToken() {
+      return localStorage.getItem(TOKEN_KEY) || "";
+    }
+
+    function setSession(token, user) {
+      localStorage.setItem(TOKEN_KEY, token);
+      localStorage.setItem(USER_KEY, JSON.stringify(user || {}));
+    }
+
+    function clearSession() {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(USER_KEY);
+    }
+
+    function formatPrice(price) {
+      const num = Number(price || 0);
+      return num.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function isSafeImageUrl(url) {
+      const trimmed = String(url || "").trim();
+      if (!trimmed) return false;
+      if (trimmed.startsWith("/")) return true;
+      try {
+        const parsed = new URL(trimmed);
+        return parsed.protocol === "http:" || parsed.protocol === "https:";
+      } catch {
+        return false;
+      }
+    }
+
+    function updateUiAuthState() {
+      const token = getToken();
+      if (!token) {
+        loginSection.classList.remove("hidden");
+        catalogSection.classList.add("hidden");
+        topbarActions.classList.add("hidden");
+        return;
+      }
+
+      let user = {};
+      try {
+        user = JSON.parse(localStorage.getItem(USER_KEY) || "{}");
+      } catch {
+        user = {};
+      }
+
+      userBadge.textContent = `${user.name || "Utilizador"} (${user.role || "equipa"})`;
+      loginSection.classList.add("hidden");
+      catalogSection.classList.remove("hidden");
+      topbarActions.classList.remove("hidden");
+    }
+
+    async function apiFetch(url, options = {}) {
+      const token = getToken();
+      const headers = {
+        ...(options.headers || {}),
+        Authorization: `Bearer ${token}`
+      };
+
+      const res = await fetch(url, { ...options, headers });
+      let data = {};
+      try {
+        data = await res.json();
+      } catch {
+        data = {};
+      }
+
+      if (res.status === 401) {
+        clearSession();
+        updateUiAuthState();
+        throw new Error(data.error || "Sessão expirada. Faça login novamente.");
+      }
+
+      if (!res.ok) {
+        throw new Error(data.error || `Erro na operação (${res.status}).`);
+      }
+
+      return data;
+    }
+
+    function renderProducts(products) {
+      if (!Array.isArray(products) || products.length === 0) {
+        productsGrid.innerHTML = '<div class="empty-state">Nenhum produto encontrado no estoque.</div>';
+        return;
+      }
+
+      productsGrid.innerHTML = products
+        .map((p) => {
+          const stock = Number(p.stock || 0);
+          const isInactive = Number(p.active) !== 1;
+          let stockClass = "stock-pill";
+          if (stock === 0) stockClass += " empty";
+          else if (stock <= 3) stockClass += " low";
+
+          const imgHtml = isSafeImageUrl(p.image_url)
+            ? `<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}" />`
+            : `<span>Sem foto</span>`;
+
+          const disabledAttr = stock <= 0 || isInactive ? "disabled" : "";
+          const maxAttr = stock > 0 ? `max="${stock}"` : `max="0"`;
+          const defaultQty = stock > 0 ? 1 : 0;
+
+          return `
+            <article class="product-card" data-product-id="${p.id}">
+              <div class="product-img">${imgHtml}</div>
+              <div class="product-body">
+                <div class="category">${escapeHtml(p.category)}${isInactive ? " • Inativo" : ""}</div>
+                <h2 class="product-name">${escapeHtml(p.name)}</h2>
+                ${p.description ? `<p class="product-desc">${escapeHtml(p.description)}</p>` : ""}
+                <div class="meta">
+                  <span class="price">${formatPrice(p.price)}</span>
+                  <span class="${stockClass}" data-stock-label>${stock} em estoque</span>
+                </div>
+              </div>
+              <div class="stock-controls">
+                <div class="qty-row">
+                  <label for="qty-${p.id}" style="margin:0; font-size:0.85rem;">Qtd. saída:</label>
+                  <input
+                    id="qty-${p.id}"
+                    class="qty-input"
+                    type="number"
+                    min="1"
+                    ${maxAttr}
+                    value="${defaultQty}"
+                    ${disabledAttr}
+                  />
+                </div>
+                <div class="btn-row">
+                  <button
+                    type="button"
+                    class="btn-secondary"
+                    data-action="quick-one"
+                    data-id="${p.id}"
+                    ${disabledAttr}
+                  >-1 rápido</button>
+                  <button
+                    type="button"
+                    class="btn-primary"
+                    data-action="stock-out"
+                    data-id="${p.id}"
+                    ${disabledAttr}
+                  >Dar baixa</button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    async function loadProducts() {
+      try {
+        const products = await apiFetch("/api/admin/products");
+        renderProducts(products);
+      } catch (err) {
+        showAlert(err.message || "Não foi possível carregar os produtos.", "err");
+      }
+    }
+
+    async function handleStockOut(productId, quantity, cardEl) {
+      const qtyNum = Number(quantity);
+      if (!Number.isInteger(qtyNum) || qtyNum <= 0) {
+        showAlert("Informe uma quantidade válida (maior que zero).", "err");
+        return;
+      }
+
+      const buttons = cardEl.querySelectorAll("button");
+      buttons.forEach((b) => (b.disabled = true));
+
+      try {
+        const result = await apiFetch(`/api/admin/products/${productId}/stock-out`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ quantity: qtyNum })
+        });
+
+        showAlert(result.message || "Baixa registrada com sucesso!", "ok");
+        await loadProducts();
+      } catch (err) {
+        showAlert(err.message || "Falha ao dar baixa no estoque.", "err");
+        buttons.forEach((b) => (b.disabled = false));
+      }
+    }
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loginBtn.disabled = true;
+      loginBtn.textContent = "A entrar...";
+
+      try {
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+
+        const res = await fetch("/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.token) {
+          throw new Error(data.error || "E-mail ou senha incorretos.");
+        }
+
+        setSession(data.token, data.user);
+        updateUiAuthState();
+        await loadProducts();
+        showAlert("Login efetuado com sucesso!", "ok");
+      } catch (err) {
+        showAlert(err.message || "Erro ao iniciar sessão.", "err");
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = "Entrar";
+      }
+    });
+
+    productsGrid.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+
+      const productId = btn.dataset.id;
+      const action = btn.dataset.action;
+      const cardEl = btn.closest(".product-card");
+      const qtyInput = cardEl.querySelector(".qty-input");
+
+      const quantity = action === "quick-one" ? 1 : Number(qtyInput.value);
+      handleStockOut(productId, quantity, cardEl);
+    });
+
+    refreshBtn.addEventListener("click", loadProducts);
+
+    logoutBtn.addEventListener("click", () => {
+      clearSession();
+      productsGrid.innerHTML = "";
+      updateUiAuthState();
+      showAlert("Sessão encerrada.", "ok");
+    });
+
+    // Inicialização
+    updateUiAuthState();
+    if (getToken()) {
+      loadProducts();
+    }
+  </script>
+</body>
+</html>

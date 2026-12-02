@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CJ RIO | Seu estilo, sua identidade.</title>
+<style>
+:root{--black:#080808;--white:#fff;--muted:#a5a5a5;--line:#252525;--soft:#f4f4f4}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#0a0a0a;color:#f5f5f5;font-family:Arial,Helvetica,sans-serif}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:50;background:#0a0a0a;color:#fff;border-bottom:1px solid rgba(255,255,255,.1)}
+.head{max-width:1200px;margin:auto;padding:0 24px;height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:inline-flex;align-items:center;justify-content:center;gap:12px;height:100%;flex-shrink:0}
+.brand img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  max-width: none;
+  display: block;
+  mix-blend-mode: lighten;
+  filter: brightness(1.08) contrast(1.2);
+}
+.brand span{font-family:Georgia,serif;font-size:20px;letter-spacing:4px;color:#fff;line-height:1;text-transform:uppercase}
+nav{display:flex;gap:26px;align-items:center;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#d4d4d4}
+nav a:hover{color:#fff}
+.actions{display:flex;gap:18px;align-items:center}
+.iconbtn{background:transparent;color:#e5e5e5;border:none;padding:6px;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:color .2s,opacity .2s}
+.iconbtn:hover{color:#fff;opacity:.85}
+.iconbtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;display:block}
+.hero{background:#090909;color:white;min-height:390px;display:flex;align-items:center;justify-content:center;text-align:center;padding:60px 20px;position:relative;overflow:hidden;border-bottom:1px solid rgba(255,255,255,.06)}
+.hero:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,#292929 0%,#090909 65%);opacity:.55}
+.hero-inner{position:relative;max-width:700px}
+.eyebrow{font-size:11px;letter-spacing:5px;color:#bbb;text-transform:uppercase}
+.hero h1{font-family:Georgia,serif;font-size:clamp(38px,7vw,76px);font-weight:400;letter-spacing:3px;margin:20px 0 12px}
+.hero p{color:#ccc;letter-spacing:1.5px;font-size:13px}
+.primary{background:transparent;color:#f5f5f5;border:1px solid rgba(255,255,255,.25);padding:14px 26px;letter-spacing:2px;font-size:11px;text-transform:uppercase;margin-top:22px;transition:.2s}
+.primary:hover{background:#fff;color:#080808;border-color:#fff}
+.wrap{max-width:1200px;margin:auto;padding:56px 24px}
+.sectionhead{text-align:center;margin-bottom:30px}
+.sectionhead span{font-size:10px;letter-spacing:4px;color:#999;text-transform:uppercase}
+.sectionhead h2{font-family:Georgia,serif;font-weight:400;font-size:34px;margin:10px 0;color:#fff}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin:20px 0 24px;flex-wrap:wrap}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filter{border:1px solid rgba(255,255,255,.16);background:#111;color:#bbb;padding:9px 14px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;transition:.2s}
+.filter.active,.filter:hover{background:#fff;color:#111;border-color:#fff}
+.products{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.product{border:1px solid rgba(255,255,255,.1);background:#121212;display:flex;flex-direction:column}
+.photo{height:245px;background:linear-gradient(135deg,#1b1b1b,#101010);display:flex;align-items:center;justify-content:center;color:#777;font-family:Georgia,serif;font-size:14px;letter-spacing:2px;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.pinfo{padding:15px;flex:1;display:flex;flex-direction:column}
+.pinfo small{color:#999;font-size:9px;letter-spacing:1.5px}
+.pinfo h3{font-size:14px;font-weight:500;margin:8px 0;color:#fff}
+.price{font-weight:bold;font-size:14px;margin-top:auto;color:#f5f5f5}
+.add{width:100%;margin-top:13px;background:#fff;color:#080808;border:1px solid #fff;padding:11px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;transition:.2s}
+.add:hover{background:#d4d4d4;border-color:#d4d4d4}
+.add:disabled{opacity:.45;cursor:not-allowed}
+.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.cat{background:#111;color:white;padding:32px 15px;text-align:center;min-height:120px;display:flex;flex-direction:column;justify-content:center;gap:9px;border:1px solid rgba(255,255,255,.14);transition:.2s}
+.cat:hover{background:#fff;color:#111;border-color:#fff}
+.cat b{font-family:Georgia,serif;font-size:22px;font-weight:400}
+.cat small{font-size:9px;letter-spacing:2px}
+.about{background:#111;border-top:1px solid rgba(255,255,255,.06);text-align:center;padding:52px 24px}
+.about h2{font:400 30px Georgia,serif;margin:0 0 10px;color:#fff}
+.about p{max-width:620px;margin:10px auto;color:#b5b5b5;line-height:1.7;font-size:13px}
+footer{background:#080808;color:#ddd;padding:35px 24px;text-align:center;border-top:1px solid rgba(255,255,255,.08)}
+footer img {
+  height: 90px;
+  width: auto;
+  max-width: 240px;
+  object-fit: contain;
+  display: inline-block;
+  mix-blend-mode: lighten;
+  filter: brightness(1.06) contrast(1.15);
+  margin-bottom: 10px;
+}
+footer p{font-size:10px;letter-spacing:2px;color:#aaa;margin:6px 0 0}
+.cartpanel{position:fixed;right:18px;bottom:18px;background:#141414;color:#fff;border:1px solid rgba(255,255,255,.16);padding:12px 16px;box-shadow:0 5px 25px rgba(0,0,0,.45);font-size:12px;z-index:40;cursor:pointer;display:flex;align-items:center;gap:8px}
+.cartpanel svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;display:block}
+.admin-note{background:#121212;border:1px dashed rgba(255,255,255,.2);padding:18px;margin-top:28px;font-size:12px;color:#b5b5b5;line-height:1.6}
+@media(max-width:800px){
+  .head{flex-wrap:wrap;height:auto;padding:12px 20px}
+  nav{order:3;width:100%;justify-content:center;gap:14px;flex-wrap:wrap;padding-top:4px}
+  .categories,.products{grid-template-columns:repeat(2,1fr)}
+  .photo{height:190px}
+}
+@media(max-width:480px){
+  .actions{margin-left:auto;gap:12px}
+  .hero{min-height:330px}
+  .wrap{padding:40px 16px}
+  .toolbar{align-items:flex-start;flex-direction:column}
+  .photo{height:160px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="head">
+    <a class="brand" href="#inicio" aria-label="CJ RIO">
+      <img src="logo-cj.jpg" alt="CJ RIO">
+      <span>CJ RIO</span>
+    </a>
+    <nav>
+      <a href="#inicio">Início</a>
+      <a href="#colecao">Coleção</a>
+      <a href="#categorias">Categorias</a>
+      <a href="#sobre">Sobre</a>
+    </nav>
+    <div class="actions">
+      <button class="iconbtn" onclick="alert('A área de cliente será conectada na próxima etapa.')" title="Entrar" aria-label="Entrar">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8" r="4"></circle>
+          <path d="M5 20c0-3.87 3.13-7 7-7s7 3.13 7 7"></path>
+        </svg>
+      </button>
+      <button class="iconbtn" onclick="showCart()" title="Sacola" aria-label="Sacola">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 7h12l1 13H5L6 7z"></path>
+          <path d="M9 7V5a3 3 0 0 1 6 0v2"></path>
+        </svg>
+        <span>(<span id="count">0</span>)</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<section class="hero" id="inicio">
+  <div class="hero-inner">
+    <div class="eyebrow">SEU ESTILO, SUA IDENTIDADE</div>
+    <h1>Vista quem você é.</h1>
+    <p>Peças casuais para acompanhar seu estilo em todos os momentos.</p>
+    <a href="#colecao"><button class="primary">Explorar coleção</button></a>
+  </div>
+</section>
+
+<section class="wrap" id="colecao">
+  <div class="sectionhead">
+    <span>SELEÇÃO CJ RIO</span>
+    <h2>Peças em destaque</h2>
+  </div>
+  <div class="toolbar">
+    <div class="filters">
+      <button class="filter active" onclick="filterProducts('Todos',this)">Todos</button>
+      <button class="filter" onclick="filterProducts('Camisetas',this)">Camisetas</button>
+      <button class="filter" onclick="filterProducts('Camisas',this)">Camisas</button>
+      <button class="filter" onclick="filterProducts('Calças',this)">Calças</button>
+      <button class="filter" onclick="filterProducts('Bermudas',this)">Bermudas</button>
+    </div>
+    <small style="color:#888;letter-spacing:2px;font-size:10px">VITRINE DEMONSTRATIVA</small>
+  </div>
+  <div class="products" id="products"></div>
+  <div class="admin-note"><b>Prévia do projeto:</b> os produtos e preços exibidos são apenas exemplos visuais. O cadastro real, estoque, pagamentos e pedidos serão conectados ao painel e ao banco de dados na próxima fase.</div>
+</section>
+
+<section class="wrap" id="categorias" style="padding-top:10px">
+  <div class="sectionhead">
+    <span>ENCONTRE SEU ESTILO</span>
+    <h2>Explore as categorias</h2>
+  </div>
+  <div class="categories">
+    <a class="cat" href="#colecao" onclick="filterProducts('Camisetas')"><b>Camisetas</b><small>VER COLEÇÃO</small></a>
+    <a class="cat" href="#colecao" onclick="filterProducts('Camisas')"><b>Camisas</b><small>VER COLEÇÃO</small></a>
+    <a class="cat" href="#colecao" onclick="filterProducts('Calças')"><b>Calças</b><small>VER COLEÇÃO</small></a>
+    <a class="cat" href="#colecao" onclick="filterProducts('Bermudas')"><b>Bermudas</b><small>VER COLEÇÃO</small></a>
+  </div>
+</section>
+
+<section class="about" id="sobre">
+  <h2>Seu estilo, sua identidade.</h2>
+  <p>A CJ Rio nasce para quem valoriza autenticidade, versatilidade e estilo. Uma curadoria casual, com uma identidade visual limpa e atemporal.</p>
+</section>
+
+<footer>
+  <img src="logo-footer-cj.png" alt="CJ RIO — Seu estilo, sua identidade.">
+  <p>CJ RIO • MODA CASUAL • TODOS OS DIREITOS RESERVADOS</p>
+</footer>
+
+<div class="cartpanel" onclick="showCart()" title="Sacola">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M6 7h12l1 13H5L6 7z"></path>
+    <path d="M9 7V5a3 3 0 0 1 6 0v2"></path>
+  </svg>
+  <span>(<span id="cartcount">0</span>)</span>
+</div>
+
+<script>
+  const fallbackItems = [
+    { id: 'demo-1', name: 'Camiseta Essencial', category: 'Camisetas', description: 'Malha leve com caimento limpo para o dia a dia.', price: 79.90, stock: 10, image_url: '' },
+    { id: 'demo-2', name: 'Camiseta Urban', category: 'Camisetas', description: 'Modelagem moderna e acabamento reforçado.', price: 89.90, stock: 8, image_url: '' },
+    { id: 'demo-3', name: 'Camisa Casual', category: 'Camisas', description: 'Versátil para composições casuais e elegantes.', price: 119.90, stock: 6, image_url: '' },
+    { id: 'demo-4', name: 'Camisa Clássica', category: 'Camisas', description: 'Corte estruturado com presença discreta.', price: 129.90, stock: 5, image_url: '' },
+    { id: 'demo-5', name: 'Calça Reta', category: 'Calças', description: 'Conforto e alinhamento para diferentes ocasiões.', price: 159.90, stock: 7, image_url: '' },
+    { id: 'demo-6', name: 'Calça Casual', category: 'Calças', description: 'Equilíbrio entre mobilidade e visual urbano.', price: 169.90, stock: 4, image_url: '' },
+    { id: 'demo-7', name: 'Bermuda Básica', category: 'Bermudas', description: 'Prática e fresca para dias mais quentes.', price: 89.90, stock: 12, image_url: '' },
+    { id: 'demo-8', name: 'Bermuda Urban', category: 'Bermudas', description: 'Estilo casual com toque contemporâneo.', price: 99.90, stock: 9, image_url: '' }
+  ];
+
+  let allProducts = [...fallbackItems];
+  let currentCategory = 'Todos';
+  let cart = [];
+
+  function money(v) {
+    return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function isSafeImageUrl(url) {
+    const trimmed = String(url || '').trim();
+    if (!trimmed) return false;
+    if (trimmed.startsWith('/')) return true;
+    try {
+      const parsed = new URL(trimmed);
+      return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    } catch {
+      return false;
+    }
+  }
+
+  function renderProducts(list = allProducts) {
+    const container = document.getElementById('products');
+    if (!Array.isArray(list) || list.length === 0) {
+      container.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#777;padding:24px 0;">Nenhuma peça encontrada nesta categoria.</p>';
+      return;
+    }
+
+    container.innerHTML = list.map((p) => {
+      const stock = Number(p.stock ?? 1);
+      const photoContent = isSafeImageUrl(p.image_url)
+        ? `<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.name)}">`
+        : `<span>CJ RIO</span>`;
+
+      const soldOut = stock <= 0;
+
+      return `
+        <article class="product">
+          <div class="photo">${photoContent}</div>
+          <div class="pinfo">
+            <small>${escapeHtml(String(p.category || 'COLEÇÃO').toUpperCase())}</small>
+            <h3>${escapeHtml(p.name)}</h3>
+            <div class="price">${money(p.price)}</div>
+            <button
+              class="add"
+              ${soldOut ? 'disabled' : ''}
+              onclick='addCart(${JSON.stringify(String(p.name || '')).replace(/'/g, "&#39;")})'
+            >${soldOut ? 'Esgotado' : 'Adicionar à sacola'}</button>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  function filterProducts(cat, btn = null) {
+    currentCategory = cat || 'Todos';
+    const list = currentCategory === 'Todos'
+      ? allProducts
+      : allProducts.filter((x) => String(x.category || '').toLowerCase() === currentCategory.toLowerCase());
+
+    renderProducts(list);
+
+    document.querySelectorAll('.filter').forEach((x) => {
+      x.classList.remove('active');
+      if (x.textContent.trim().toLowerCase() === currentCategory.toLowerCase()) {
+        x.classList.add('active');
+      }
+    });
+
+    if (btn) btn.classList.add('active');
+  }
+
+  function addCart(name) {
+    cart.push(name);
+    document.getElementById('count').textContent = cart.length;
+    document.getElementById('cartcount').textContent = cart.length;
+  }
+
+  function showCart() {
+    if (!cart.length) {
+      alert('A sua sacola está vazia.');
+      return;
+    }
+    alert(`Itens na sacola:\n${cart.join('\n')}\n\nA finalização de compra será ativada na próxima etapa.`);
+  }
+
+  async function loadStoreProducts() {
+    try {
+      const res = await fetch('/api/products');
+      if (!res.ok) throw new Error('Falha ao buscar produtos');
+      const data = await res.json();
+      if (Array.isArray(data) && data.length > 0) {
+        allProducts = data;
+        const note = document.querySelector('.admin-note');
+        if (note) {
+          note.innerHTML = '<b>Catálogo conectado:</b> os produtos exibidos estão sincronizados com a base de dados da loja.';
+        }
+      }
+    } catch {
+      // Mantém os itens demonstrativos caso a API não responda ou ainda não tenha produtos ativos
+    }
+    filterProducts(currentCategory);
+  }
+
+  loadStoreProducts();
+</script>
+</body>
+</html>
