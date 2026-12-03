@@ -132,7 +132,7 @@ function validProduct(body, { allowActive = false } = {}) {
   };
 }
 
-app.post("/api/login", (req, res) => {
+app.post("/api/auth/login", (req, res) => {
   const email = String(req.body.email || "").toLowerCase().trim();
   const password = String(req.body.password || "");
   const user = db.prepare("SELECT * FROM users WHERE email = ?").get(email);
