@@ -316,3 +316,87 @@ app.get("/api/health", (req, res) => res.json({ status: "ok", loja: "CJ Rio" }))
 
 const port = Number(process.env.PORT || 3000);
 app.listen(port, () => console.log(`CJ Rio backend rodando em http://localhost:${port}`));
+try {
+  db.exec("ALTER TABLE products ADD COLUMN nuvemshop_product_id TEXT");
+} catch {
+  // Coluna já existe
+}
+db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_products_nuvemshop_id ON products(nuvemshop_product_id)");
+
+// Importa e atualiza produtos da Nuvemshop no banco local
+app.post("/api/nuvemshop/sync-products", auth, adminOnly, async (req, res) => {
+  try {
+    const store = db
+      .prepare("SELECT store_id, access_token FROM nuvemshop_stores ORDER BY updated_at DESC LIMIT 1")
+      .get();
+
+    if (!store) {
+      return res.status(400).json({ error: "Nenhuma loja Nuvemshop conectada." });
+    }
+
+    const response = await fetch(`https://api.nuvemshop.com.br/v1/${store.store_id}/products`, {
+      headers: {
+        "Authentication": `bearer ${store.access_token}`,
+        "User-Agent": "CJ Rio Integracao (55778)",
+        "Content-Type": "application/json"
+      }
+    });
+
+    const nuvemProducts = await response.json();
+    if (!response.ok || !Array.isArray(nuvemProducts)) {
+      console.error("Erro ao buscar produtos Nuvemshop:", nuvemProducts);
+      return res.status(400).json({ error: "Falha ao consultar produtos na Nuvemshop." });
+    }
+
+    const upsertStmt = db.prepare(`
+      INSERT INTO products (name, category, description, price_cents, stock, image_url, active, nuvemshop_product_id)
+      VALUES (@name, @category, @description, @price_cents, @stock, @image_url, @active, @nuvemshop_product_id)
+      ON CONFLICT(nuvemshop_product_id) DO UPDATE SET
+        name = excluded.name,
+        category = excluded.category,
+        description = excluded.description,
+        price_cents = excluded.price_cents,
+        stock = excluded.stock,
+        image_url = excluded.image_url,
+        active = excluded.active
+    `);
+
+    let count = 0;
+    const syncMany = db.transaction((items) => {
+      for (const item of items) {
+        const name = typeof item.name === "object"
+          ? (item.name.pt || Object.values(item.name)[0] || "Sem nome")
+          : String(item.name || "Sem nome");
+        const rawDesc = typeof item.description === "object"
+          ? (item.description.pt || Object.values(item.description)[0] || "")
+          : String(item.description || "");
+        const description = rawDesc.replace(/<[^>]*>/g, "").trim();
+        const category = Array.isArray(item.categories) && item.categories[0]?.name
+          ? (typeof item.categories[0].name === "object" ? (item.categories[0].name.pt || "Geral") : String(item.categories[0].name))
+          : "Nuvemshop";
+        const variant = Array.isArray(item.variants) && item.variants[0] ? item.variants[0] : {};
+        const priceCents = Math.round((Number(variant.price) || 0) * 100);
+        const stock = Number.isInteger(variant.stock) ? Math.max(0, variant.stock) : 0;
+        const imageUrl = Array.isArray(item.images) && item.images[0]?.src ? String(item.images[0].src) : "";
+
+        upsertStmt.run({
+          name: name.trim(),
+          category: category.trim(),
+          description,
+          price_cents: priceCents,
+          stock,
+          image_url: imageUrl,
+          active: item.published ? 1 : 0,
+          nuvemshop_product_id: String(item.id)
+        });
+        count++;
+      }
+    });
+
+    syncMany(nuvemProducts);
+    return res.json({ message: `${count} produto(s) sincronizado(s) com sucesso.` });
+  } catch (err) {
+    console.error("Erro na sincronização:", err);
+    return res.status(500).json({ error: "Erro interno ao sincronizar produtos." });
+  }
+});
