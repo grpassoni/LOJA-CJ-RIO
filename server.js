@@ -35,6 +35,12 @@ CREATE TABLE IF NOT EXISTS products (
   active INTEGER NOT NULL DEFAULT 1,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS nuvemshop_stores (
+  store_id TEXT PRIMARY KEY,
+  access_token TEXT NOT NULL,
+  scope TEXT DEFAULT '',
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 `);
 
 app.use(helmet({ contentSecurityPolicy: false }));
@@ -254,20 +260,6 @@ app.delete("/api/admin/products/:id", auth, adminOnly, (req, res) => {
   res.json({ message: "Produto excluído." });
 });
 
-app.get("/api/health", (req, res) => res.json({ status: "ok", loja: "CJ Rio" }));
-
-const port = Number(process.env.PORT || 3000);
-app.listen(port, () => console.log(`CJ Rio backend rodando em http://localhost:${port}`));
-
-db.exec(`
-CREATE TABLE IF NOT EXISTS nuvemshop_stores (
-  store_id TEXT PRIMARY KEY,
-  access_token TEXT NOT NULL,
-  scope TEXT DEFAULT '',
-  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-`);
-
 // Callback OAuth configurado na Nuvemshop:
 // https://loja-cj-rio.onrender.com/auth/nuvemshop/callback
 app.get("/auth/nuvemshop/callback", async (req, res) => {
@@ -285,7 +277,10 @@ app.get("/auth/nuvemshop/callback", async (req, res) => {
 
     const response = await fetch("https://www.tiendanube.com/apps/authorize/token", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "User-Agent": "CJ Rio Integracao (55778)"
+      },
       body: JSON.stringify({
         client_id: clientId,
         client_secret: clientSecret,
@@ -316,3 +311,8 @@ app.get("/auth/nuvemshop/callback", async (req, res) => {
     return res.status(500).send("Erro interno ao concluir conexão com a Nuvemshop.");
   }
 });
+
+app.get("/api/health", (req, res) => res.json({ status: "ok", loja: "CJ Rio" }));
+
+const port = Number(process.env.PORT || 3000);
+app.listen(port, () => console.log(`CJ Rio backend rodando em http://localhost:${port}`));
