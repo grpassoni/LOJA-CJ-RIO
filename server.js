@@ -315,6 +315,51 @@ app.get("/auth/nuvemshop/callback", async (req, res) => {
 app.get("/api/health", (req, res) => res.json({ status: "ok", loja: "CJ Rio" }));
 
 const port = Number(process.env.PORT || 3000);
+// 1. Rota para registrar o webhook de pedido pago na Nuvemshop
+app.post("/api/nuvemshop/register-webhook", (req, res) => {
+  try {
+    // Ajuste o nome da tabela/colunas se no seu banco for diferente do sync-products
+    const store = db.prepare("SELECT * FROM nuvemshop_stores ORDER BY id DESC LIMIT 1").get();
+    if (!store || !store.store_id || !store.access_token) {
+      return res.status(400).json({ error: "Loja da Nuvemshop não conectada." });
+    }
+
+    const webhookUrl = "https://loja-cj-rio.onrender.com/webhooks/nuvemshop/orders";
+
+    fetch(`https://api.tiendanube.com/v1/${store.store_id}/webhooks`, {
+      method: "POST",
+      headers: {
+        "Authentication": `bearer ${store.access_token}`,
+        "User-Agent": "CJ Rio (contato@cjrio.com.br)",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        event: "order/paid",
+        url: webhookUrl
+      })
+    })
+      .then(async (r) => {
+        const data = await r.json();
+        if (!r.ok) {
+          return res.status(r.status).json({ error: "Erro ao registrar webhook na Nuvemshop", details: data });
+        }
+        return res.json({ message: "Webhook order/paid registrado com sucesso!", webhook: data });
+      })
+      .catch((err) => {
+        console.error("Erro no fetch do webhook:", err);
+        res.status(500).json({ error: "Falha interna ao registrar webhook." });
+      });
+  } catch (err) {
+    console.error("Erro na rota register-webhook:", err);
+    res.status(500).json({ error: "Erro no servidor." });
+  }
+});
+
+// 2. Rota que recebe a notificação quando um pedido for pago na Nuvemshop
+app.post("/webhooks/nuvemshop/orders", (req, res) => {
+  console.log("Webhook recebido da Nuvemshop:", JSON.stringify(req.body));
+  res.status(200).send("OK");
+});
 app.listen(port, () => console.log(`CJ Rio backend rodando em http://localhost:${port}`));
 try {
   db.exec("ALTER TABLE products ADD COLUMN nuvemshop_product_id TEXT");
