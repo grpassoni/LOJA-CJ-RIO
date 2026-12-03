@@ -258,3 +258,61 @@ app.get("/api/health", (req, res) => res.json({ status: "ok", loja: "CJ Rio" }))
 
 const port = Number(process.env.PORT || 3000);
 app.listen(port, () => console.log(`CJ Rio backend rodando em http://localhost:${port}`));
+
+db.exec(`
+CREATE TABLE IF NOT EXISTS nuvemshop_stores (
+  store_id TEXT PRIMARY KEY,
+  access_token TEXT NOT NULL,
+  scope TEXT DEFAULT '',
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+`);
+
+// Callback OAuth configurado na Nuvemshop:
+// https://loja-cj-rio.onrender.com/auth/nuvemshop/callback
+app.get("/auth/nuvemshop/callback", async (req, res) => {
+  try {
+    const code = String(req.query.code || "").trim();
+    if (!code) {
+      return res.status(400).send("Código de autorização não recebido.");
+    }
+
+    const clientId = process.env.NUVEMSHOP_CLIENT_ID;
+    const clientSecret = process.env.NUVEMSHOP_CLIENT_SECRET;
+    if (!clientId || !clientSecret) {
+      return res.status(500).send("NUVEMSHOP_CLIENT_ID ou NUVEMSHOP_CLIENT_SECRET não configurados.");
+    }
+
+    const response = await fetch("https://www.tiendanube.com/apps/authorize/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        client_id: clientId,
+        client_secret: clientSecret,
+        grant_type: "authorization_code",
+        code
+      })
+    });
+
+    const data = await response.json();
+    if (!response.ok || !data.access_token || !data.user_id) {
+      console.error("Erro no token Nuvemshop:", data);
+      return res.status(400).send("Falha ao trocar o código pelo access_token.");
+    }
+
+    const storeId = String(data.user_id);
+    db.prepare(`
+      INSERT INTO nuvemshop_stores (store_id, access_token, scope, updated_at)
+      VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+      ON CONFLICT(store_id) DO UPDATE SET
+        access_token = excluded.access_token,
+        scope = excluded.scope,
+        updated_at = CURRENT_TIMESTAMP
+    `).run(storeId, data.access_token, String(data.scope || ""));
+
+    return res.send(`Loja ${storeId} conectada com sucesso à CJ Rio!`);
+  } catch (err) {
+    console.error("Erro no callback Nuvemshop:", err);
+    return res.status(500).send("Erro interno ao concluir conexão com a Nuvemshop.");
+  }
+});
